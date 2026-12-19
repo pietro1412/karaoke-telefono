@@ -675,7 +675,7 @@ async function findVersions(){
     }
   }catch(e){if(cur&&cur.src==='spotify'&&e.sp===401){SP.connected=false;refreshInfo()}}
   if(me!==cur)return;
-  if(!cur.versions.length){$('vinfo').textContent='';toast(cur.mode==='base'?'Non trovo una base karaoke per questa canzone.':'Non trovo la musica per questa canzone.',cur.src==='spotify'?[['Prova con YouTube',()=>switchSource('youtube')]]:[['Riprova',findVersions]]);return}
+  if(!cur.versions.length){$('vinfo').textContent='';toast(CLOUD?'Questa canzone non è ancora sul telefono: arriva appena accendi il PC col karaoke aperto. Intanto puoi leggere il testo.':cur.mode==='base'?'Non trovo una base karaoke per questa canzone.':'Non trovo la musica per questa canzone.',cur.src==='spotify'?[['Prova con YouTube',()=>switchSource('youtube')]]:[['Riprova',findVersions]]);return}
   nextVersion();
 }
 function renderVList(){if(!cur)return;$('vlist').innerHTML=cur.versions.slice(0,8).map((v,i)=>`<button class="row" data-v="${i}" style="padding:8px 10px;${i===cur.vi?'background:var(--s3)':''}"><span class="t"><b style="font-size:14px">${esc(v.title||v.name)}</b><small>${fmt(v.seconds)}${v.channel?' · '+esc(v.channel):''}</small></span></button>`).join('')}
