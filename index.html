@@ -452,9 +452,9 @@ async function cloudApi(p,body){const u=new URL(p,location.href),q=Object.fromEn
   if(P==='/api/find')return lrcSearch({track_name:q.track||'',artist_name:q.artist||''});
   if(P==='/api/lyrics'){const x=await fetch(LRC+'/get/'+(+q.id)).then(r=>r.json());return Object.assign(slimL(x),{syncedLyrics:x.syncedLyrics||'',plainLyrics:x.plainLyrics||'',words:lrcWords(x.lyricsfile),full:true})}
   const D=await cdata(),S=D.songs||[];
-  if(P==='/api/video'){const w=(q.q||'').toLowerCase();return S.filter(s=>w.includes(s.track.toLowerCase())).map(s=>s.v)}
-  if(P==='/api/prepvid'){const h=S.find(s=>s.k===q.k);return h?h.v:{}}
-  if(P==='/api/prepstatus')return{total:S.length,ready:S.map(s=>s.vid+'|'+s.lid)};
+  if(P==='/api/video'){const w=(q.q||'').toLowerCase();const h=S.filter(s=>w.startsWith(s.track.toLowerCase()+' ')).sort((a,b)=>b.track.length-a.track.length)[0];return h?(h.vids||(h.v?[h.v]:[])):[]}
+  if(P==='/api/prepvid'){const h=S.find(s=>s.k===q.k&&s.v);return h?h.v:{}}
+  if(P==='/api/prepstatus'){const R=S.filter(s=>s.mel);return{total:R.length,ready:R.map(s=>s.vid+'|'+s.lid)}}
   if(P==='/api/melody'){const h=S.find(s=>s.vid===q.vid&&(!q.lid||String(s.lid)===String(q.lid)))||S.find(s=>s.vid===q.vid);if(!h||!h.mel)return{status:'error',error:'Questa canzone non è ancora pronta sul telefono'};const d=await fetch('data/'+h.mel).then(r=>r.json());d.status='done';return d}
   if(P==='/api/chords'){const h=S.find(s=>s.vid===q.vid);if(!h||!h.ch)return{status:'error'};const d=await fetch('data/'+h.ch).then(r=>r.json());d.status='done';return d}
   if(P==='/api/audiostatus')return{status:'error'};
@@ -814,7 +814,7 @@ async function loadMelody(){
       if(cur.mel.length){const ms=cur.mel.map(n=>n.m);cur.melLo=Math.min(...ms);cur.melHi=Math.max(...ms)}
       hwStatus(cur.mel.length?(cur.src==='spotify'?'Melodia pronta (dalla versione YouTube)':'Melodia pronta'):'Melodia non trovata: vedi solo la tua voce');releasePlay(me);return}
     if(j.status==='deps'){if(/^error/.test(j.detail||'')){hwStatus('Guida melodia non disponibile su questo PC');releasePlay(me);return}hwStatus('Preparo gli strumenti per la melodia (solo la prima volta)…');prepShow('Preparo gli strumenti (solo la prima volta)…',0.03);melTimer=setTimeout(poll,4000);return}
-    if(j.status==='error'){hwStatus('Non riesco a ricavare la melodia di questa versione');releasePlay(me);return}
+    if(j.status==='error'){hwStatus(CLOUD?'Guida delle note non ancora pronta per questa canzone: intanto canta col testo':'Non riesco a ricavare la melodia di questa versione');releasePlay(me);return}
     const lbl={start:'Preparo la melodia…',prepsep:'Preparo il separatore della voce (solo la prima volta)…',separate:'Separo la voce dalla musica… '+Math.round((j.p||0)*100)+'%',download:'Ascolto la canzone…',analyze:'Ricavo la melodia… '+Math.round((j.p||0)*100)+'%',align:'Allineo la base…'}[j.status]||'Preparo la melodia…';
     const pp=j.p||0,pr={start:.03,download:.06,prepsep:.08,separate:.1+.6*pp,align:.72,analyze:.75+.23*pp}[j.status]??.05;
     hwStatus(lbl);if(cur.pending)prepShow(lbl.replace(/ \d+%$/,''),pr);melTimer=setTimeout(poll,1500)};
@@ -1693,7 +1693,7 @@ async function loadChords(){if(!cur||!ukOn)return;const me=cur,vid=cur.src==='yo
   if(cur.ch&&cur.chVid===vid)return;cur.chVid=vid;cur.ch=null;clearTimeout(chTimer);
   const poll=async()=>{if(me!==cur||cur.chVid!==vid)return;let j;try{j=await api('/api/chords?vid='+vid)}catch{j={status:'error'}}
     if(me!==cur)return;if(j.status==='done'){cur.ch=j;cur.chL=null;cur.chStat={ok:0,tot:0};$('ukfb').textContent='Accordi pronti. Suona!';ukStrumInfo();ukAutoEasy();return}
-    if(j.status==='error'){cur.chErr=true;$('ukfb').textContent='Non riesco a ricavare gli accordi di questa versione';return}
+    if(j.status==='error'){cur.chErr=true;$('ukfb').textContent=CLOUD?'Gli accordi di questa canzone non sono ancora pronti sul telefono':'Non riesco a ricavare gli accordi di questa versione';return}
     cur.chP=j.p||0;$('ukfb').textContent=j.status==='separate'?`Separo la musica dalla voce per trovare gli accordi… ${Math.round((j.p||0)*100)}%`:'Ricavo gli accordi dalla musica…';chTimer=setTimeout(poll,1500)};poll()}
 function ukStrumInfo(){if(!cur||!cur.ch)return;const bpm=cur.ch.bpm>130?cur.ch.bpm/2:cur.ch.bpm;cur.chPat=strumFor(bpm,cur.ch.meter,ukEasy);
   $('ukinfo').textContent=`Ritmo: ${STRUM_TXT(cur.chPat)} · ${Math.round(bpm)} battiti al minuto${cur.ch.meter===3?' · in 3':''}`}
