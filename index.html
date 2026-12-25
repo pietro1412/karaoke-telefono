@@ -440,6 +440,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CLOUD=!/^(127\.0\.0\.1|localhost|(\d+\.){3}\d+)$/.test(location.hostname);
 let CDATA=null;const cdata=async()=>CDATA||(CDATA=await fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({songs:[]})));
+const cloudSong=async k=>CLOUD?(await cdata()).songs.find(s=>s.k===k&&s.mel)||null:null;
 const LRC='https://lrclib.net/api';
 const slimL=x=>({id:x.id,track:x.trackName||x.name||'',artist:x.artistName||'',album:x.albumName||'',duration:x.duration||0,synced:!!x.syncedLyrics,plain:!!x.plainLyrics});
 const lrcSearch=async q=>{const d=await fetch(LRC+'/search?'+new URLSearchParams(q)).then(r=>r.json());d.sort((a,b)=>(!a.syncedLyrics)-(!b.syncedLyrics)||(!a.plainLyrics)-(!b.plainLyrics));const out=[],seen=new Set();for(const x of d){if(x.instrumental)continue;const it=slimL(x),k=it.track.toLowerCase().trim()+'|'+it.artist.toLowerCase().trim();if(!seen.has(k)){seen.add(k);out.push(it)}}return out};
@@ -455,7 +456,7 @@ async function cloudApi(p,body){const u=new URL(p,location.href),q=Object.fromEn
   if(P==='/api/video'){const w=(q.q||'').toLowerCase();const h=S.filter(s=>w.startsWith(s.track.toLowerCase()+' ')).sort((a,b)=>b.track.length-a.track.length)[0];return h?(h.vids||(h.v?[h.v]:[])):[]}
   if(P==='/api/prepvid'){const h=S.find(s=>s.k===q.k&&s.v);return h?h.v:{}}
   if(P==='/api/prepstatus'){const R=S.filter(s=>s.mel);return{total:R.length,ready:R.map(s=>s.vid+'|'+s.lid)}}
-  if(P==='/api/melody'){const h=S.find(s=>s.vid===q.vid&&(!q.lid||String(s.lid)===String(q.lid)))||S.find(s=>s.vid===q.vid);if(!h||!h.mel)return{status:'error',error:'Questa canzone non è ancora pronta sul telefono'};const d=await fetch('data/'+h.mel).then(r=>r.json());d.status='done';return d}
+  if(P==='/api/melody'){const h=S.find(s=>s.vid===q.vid&&(!q.lid||String(s.lid)===String(q.lid)))||S.find(s=>s.vid===q.vid);if(!h||!h.mel||(q.play&&q.play!==h.vid))return{status:'error',error:'Questa canzone non è ancora pronta sul telefono'};const d=await fetch('data/'+h.mel).then(r=>r.json());d.status='done';return d}
   if(P==='/api/chords'){const h=S.find(s=>s.vid===q.vid);if(!h||!h.ch)return{status:'error'};const d=await fetch('data/'+h.ch).then(r=>r.json());d.status='done';return d}
   if(P==='/api/audiostatus')return{status:'error'};
   if(P==='/api/info')return{phone:'',spotify:{configured:false,connected:false,redirect:''}};
@@ -655,6 +656,7 @@ function rank(list,dur,mode,titleKey){
 }
 async function origVideo(){
   if(cur.origVid!==undefined)return cur.origVid;
+  const cs=await cloudSong(songKey());if(cs)return cur.origVid=cs.vid;
   try{const l=await api('/api/video?q='+encodeURIComponent(`${cur.track} ${artistQ(cur.artist)} audio`));cur.origVid=rank(l,cur.duration,'orig',v=>v.title)[0]?.id||null}catch{cur.origVid=null}
   return cur.origVid;
 }
@@ -670,7 +672,7 @@ async function findVersions(){
     }else{
       const l=await api('/api/video?q='+encodeURIComponent(`${cur.track} ${artistQ(cur.artist)} `+(cur.mode==='base'?'karaoke base':'audio')));
       if(me!==cur)return;cur.versions=rank(l,cur.duration,cur.mode,v=>v.title);
-      {let rv=store.get('vid:'+cur.mode+':'+songKey(),null);if(!rv&&cur.mode==='orig'){try{const sv=await api('/api/prepvid?k='+encodeURIComponent(songKey()));if(sv&&sv.id)rv=sv}catch{}if(me!==cur)return}if(rv&&rv.id)cur.versions=[rv,...cur.versions.filter(x=>x.id!==rv.id)]}
+      {let rv=store.get('vid:'+cur.mode+':'+songKey(),null);if(!rv&&cur.mode==='orig'){try{const sv=await api('/api/prepvid?k='+encodeURIComponent(songKey()));if(sv&&sv.id)rv=sv}catch{}if(me!==cur)return}if(cur.mode==='orig'){const cs=await cloudSong(songKey());if(me!==cur)return;if(cs)rv=cs.v}if(rv&&rv.id)cur.versions=[rv,...cur.versions.filter(x=>x.id!==rv.id)]}
       if(cur.mode==='orig'&&cur.origVid===undefined)cur.origVid=cur.versions[0]?.id||null;
     }
   }catch(e){if(cur&&cur.src==='spotify'&&e.sp===401){SP.connected=false;refreshInfo()}}
@@ -729,13 +731,13 @@ function keyUI(){if(!cur)return;const k=cur.st||0;$('kv').textContent=k?(k>0?'+'
 function keyTxt(st,o){const a=st?`${st>0?'+':''}${st} semitoni`:'tonalità originale',c=o<0?', note un\'ottava sotto':o>0?', note un\'ottava sopra':'';return a+c}
 function setOct(o){if(!cur)return;const d=o-(cur.oct||0);if(!d){keyUI();return}cur.oct=o;store.set('oct:'+songKey(),o);if(cur.mel){for(const n of cur.mel)n.m+=d;cur.melLo+=d;cur.melHi+=d}keyUI()}
 [-12,0,12].forEach(o=>$('o'+o).onclick=()=>setOct(o));
-async function setKey(st,why){if(!cur)return;st=Math.max(-7,Math.min(7,st));const d=st-(cur.st||0);if(!d){if(why)toast(why);keyUI();return}cur.st=st;store.set('key:'+songKey(),st);keyUI();
+async function setKey(st,why){if(!cur)return;if(CLOUD&&st){toast('Sul telefono la musica resta nella tonalità originale. Puoi però spostare le note di un\'ottava qui sotto.');return}st=Math.max(-7,Math.min(7,st));const d=st-(cur.st||0);if(!d){if(why)toast(why);keyUI();return}cur.st=st;store.set('key:'+songKey(),st);keyUI();
   if(cur.mel){for(const n of cur.mel)n.m+=d;cur.melLo+=d;cur.melHi+=d}
   clearTimeout(setKey.tm);setKey.tm=setTimeout(()=>{if(!cur||cur.st!==st||cur.pending)return;if(cur.src==='youtube'&&cur.playId){const t=nowTime()||0;if(st||cur.ytBlocked)localPlay(cur.playId,st,t);else{ytLoad(cur.playId);setTimeout(()=>{try{seek(t)}catch{}},1500)}}},800);
   if(why)toast(why)}
 function bestKey(){const r=store.get('range',null);if(!r||!cur.mel||!cur.mel.length)return null;
   const ms=cur.mel.map(n=>n.m-(cur.st||0)-(cur.oct||0)).sort((a,b)=>a-b),lo=ms[Math.floor(ms.length*0.05)],hi=ms[Math.floor(ms.length*0.95)];let best=null;
-  for(let st=-7;st<=7;st++)for(const o of[-12,0,12]){const a=lo+st+o,b=hi+st+o,out=Math.max(0,r.lo-a)+Math.max(0,b-r.hi),sc=out+Math.abs(st)*0.08+(o?0.03:0);if(!best||sc<best.sc)best={st,o,sc,out,lo,hi}}return best}
+  for(let st=CLOUD?0:-7;st<=(CLOUD?0:7);st++)for(const o of[-12,0,12]){const a=lo+st+o,b=hi+st+o,out=Math.max(0,r.lo-a)+Math.max(0,b-r.hi),sc=out+Math.abs(st)*0.08+(o?0.03:0);if(!best||sc<best.sc)best={st,o,sc,out,lo,hi}}return best}
 $('kdn').onclick=()=>cur&&setKey((cur.st||0)-1);$('kup').onclick=()=>cur&&setKey((cur.st||0)+1);
 $('kauto').onclick=()=>{if(!cur)return;if(!store.get('range',null)){toast('Prima scopro la tua voce: 30 secondi nella lezione "La tua voce".',[['Vai alla lezione',()=>{closeSong();showTab('learn');openLesson(ALL.find(x=>x.id==='estensione'))}]]);return}
   if(!cur.mel){toast('Aspetta un attimo: sto ancora ricavando le note della canzone.');return}
@@ -786,12 +788,12 @@ async function openSong(s){
   try{const mine=await api('/api/mylyrics?key='+encodeURIComponent((s.track+'|'+s.artist).toLowerCase())).catch(()=>({}));
     if(me!==cur)return;
     if(mine.lrc||mine.plain){cur.lines=parseLRC(mine.lrc||'');cur.plain=mine.plain||'';cur.key='off:my:'+s.track;throw 0}
-    let id=s.id;
+    const cs=await cloudSong(songKey());if(me!==cur)return;let id=cs?cs.lid:s.id;
     if(!id){const r=await api(`/api/find?track=${encodeURIComponent(s.track)}&artist=${encodeURIComponent(s.sartist||s.artist)}`);const best=r.find(x=>x.synced)||r[0];if(best)id=best.id}
     if(id){const L=await api('/api/lyrics?id='+id);if(me!==cur)return;cur.lid=id;cur.lines=parseLRC(L.syncedLyrics||'');attachWords(cur.lines,L.words||[]);cur.plain=L.plainLyrics||'';if(!cur.duration)cur.duration=L.duration||0;cur.key='off:'+id}
   }catch{}
   if(me!==cur)return;
-  cur.st=store.get('key:'+songKey(),0);cur.oct=store.get('oct:'+songKey(),0);keyUI();cur.offKey=cur.key?cur.key.replace(/^off:/,'off2:'):'';cur.manual=store.get(cur.offKey||'x',null);cur.off=cur.manual??0;showOff();renderLyrics();
+  cur.st=CLOUD?0:store.get('key:'+songKey(),0);cur.oct=store.get('oct:'+songKey(),0);keyUI();cur.offKey=cur.key?cur.key.replace(/^off:/,'off2:'):'';cur.manual=store.get(cur.offKey||'x',null);cur.off=cur.manual??0;showOff();renderLyrics();
   if(!cur.lines.length)toast(cur.plain?'Il testo di questa canzone non è a tempo. Puoi metterlo a tempo tu in un minuto:':'Testo non trovato. Puoi incollarlo tu:',cur.plain?[['Metti a tempo',()=>$('lySync').click()]]:[['Incolla il testo',()=>$('lyEdit').click()]]);
   findVersions();
 }
@@ -1670,7 +1672,7 @@ function ukUI(){$('ukbtn').classList.toggle('on',ukOn);$('ukbtn').textContent=uk
   $('hw').classList.toggle('hide',ukOn);$('ukp').classList.toggle('hide',!ukOn)}
 $('ukbtn').onclick=async()=>{ukOn=!ukOn;store.set('uke',ukOn);ukUI();if(ukOn){if(!await micStart())$('ukfb').textContent='Consenti il microfono per sentire cosa suoni';loadChords()}};
 $('ukeasy').onclick=()=>{ukEasy=!ukEasy;store.set('ukeEasy',ukEasy);ukUI()};
-$('ukfacile').onclick=()=>{if(!cur||!cur.ch)return;const st=ukBestKey();if(st==null)return;setKey(st,st===(cur.st||0)?'Gli accordi sono già i più facili per questa canzone.':`Ho spostato la canzone di ${st>0?'+':''}${st} semitoni: ora gli accordi sono ${ukUsed(st).map(chIt).join(', ')}.`)};
+$('ukfacile').onclick=()=>{if(!cur||!cur.ch)return;if(CLOUD){const c=ukCapo()?0:ukBestCapo();store.set('ukcapo:'+songKey(),c);cur.chL=null;ukStrumInfo();ukCapoToast();return}const st=ukBestKey();if(st==null)return;setKey(st,st===(cur.st||0)?'Gli accordi sono già i più facili per questa canzone.':`Ho spostato la canzone di ${st>0?'+':''}${st} semitoni: ora gli accordi sono ${ukUsed(st).map(chIt).join(', ')}.`)};
 // accordi semplici: niente settime, solo i 3-4 accordi principali (gli altri diventano il più simile)
 let ukFull=store.get('ukFull',false);
 function chPcs(n){const p=chParse(n);return p?UQ[p.q].map(x=>(p.r+x)%12):[]}
@@ -1679,14 +1681,17 @@ function ukSimplify(list){let L=list.map(([a,b,n])=>{const p=chParse(n);return[a
   const keep=[];let acc=0;for(const n of ord){if(keep.length<3||(keep.length<5&&d[n]/tot>=0.06&&acc<0.9)){keep.push(n);acc+=d[n]/tot}}
   const map=n=>{if(keep.includes(n))return n;const P=chPcs(n);let best=keep[0],bs=-1;for(const k of keep){const K=chPcs(k);const sc=P.filter(x=>K.includes(x)).length+(chParse(k).r===chParse(n).r?0.5:0);if(sc>bs){bs=sc;best=k}}return best};
   const out=[];for(const[a,b,n]of L){const m=map(n);if(out.length&&out[out.length-1][2]===m)out[out.length-1][1]=b;else out.push([a,b,m])}return out}
-function ukList(){if(!cur||!cur.ch)return[];const k=(cur.st||0)+'|'+(ukFull?1:0);if(cur.chL&&cur.chLk===k)return cur.chL;
-  const T=cur.ch.chords.map(([a,b,n])=>[a,b,chT(n,cur.st||0)]);cur.chL=ukFull?T:ukSimplify(T);cur.chLk=k;ukShown='';return cur.chL}
+function ukList(){if(!cur||!cur.ch)return[];const k=(cur.st||0)-ukCapo()+'|'+(ukFull?1:0);if(cur.chL&&cur.chLk===k)return cur.chL;
+  const T=cur.ch.chords.map(([a,b,n])=>[a,b,chT(n,(cur.st||0)-ukCapo())]);cur.chL=ukFull?T:ukSimplify(T);cur.chLk=k;ukShown='';return cur.chL}
 function ukUsed(st){const d={};const T=cur.ch.chords.map(([a,b,n])=>[a,b,chT(n,st)]);for(const[a,b,k]of(ukFull?T:ukSimplify(T)))d[k]=(d[k]||0)+(b-a);return Object.keys(d).sort((x,y)=>d[y]-d[x])}
 function ukBestKey(){let best=null;for(let st=-5;st<=6;st++){const d={};const T=cur.ch.chords.map(([a,b,n])=>[a,b,chT(n,st)]);for(const[a,b,k]of(ukFull?T:ukSimplify(T)))d[k]=(d[k]||0)+(b-a);let s=0,TT=0;for(const k in d){s+=udiff(k)*d[k];TT+=d[k]}s=s/(TT||1)+Math.abs(st)*0.05;if(!best||s<best.s)best={st,s}}return best?.st??null}
+function ukCapo(){return CLOUD&&cur?store.get('ukcapo:'+songKey(),0):0}
+function ukBestCapo(){let best=null;for(let c=0;c<=5;c++){const d={};for(const[a,b,k]of ukSimplify(cur.ch.chords.map(([a,b,n])=>[a,b,chT(n,-c)])))d[k]=(d[k]||0)+(b-a);let s=0,T=0;for(const k in d){s+=udiff(k)*d[k];T+=d[k]}s=s/(T||1)+c*0.05;if(!best||s<best.s)best={c,s}}return best.c}
+function ukCapoToast(){const c=ukCapo();$('ukfacile').textContent=c?`Capotasto: tasto ${c}`:'Senza capotasto';toast((c?`Metti il capotasto al tasto ${c}: così gli accordi sono facili e suoni insieme al video. Se non ce l'hai, togli il capotasto da Opzioni. `:'Senza capotasto. ')+`Accordi: ${ukUsed(-c).map(chIt).join(' · ')}`)}
 let chTimer=null;
-function ukAutoEasy(){if(!cur||!cur.ch||ukFull)return;const k='ukkey:'+songKey();if(store.get('key:'+songKey(),null)!=null&&store.get(k,null)==null)return;
+function ukAutoEasy(){if(!cur||!cur.ch)return;if(CLOUD){if(store.get('ukcapo:'+songKey(),null)==null)store.set('ukcapo:'+songKey(),ukBestCapo());cur.chL=null;ukStrumInfo();ukCapoToast();return}if(ukFull)return;const k='ukkey:'+songKey();if(store.get('key:'+songKey(),null)!=null&&store.get(k,null)==null)return;
   const st=ukBestKey();if(st==null||st===(cur.st||0)){ukChordToast();return}store.set(k,st);setKey(st,null);ukChordToast(st)}
-function ukChordToast(st){const u=ukUsed(cur.st||0);toast((st?`Ho spostato la canzone di ${st>0?'+':''}${st} semitoni per avere accordi facili. `:'')+`Accordi della canzone: ${u.map(chIt).join(' · ')}`+(ukFull?'':' (versione semplice)'))}
+function ukChordToast(st){if(CLOUD){ukCapoToast();return}const u=ukUsed(cur.st||0);toast((st?`Ho spostato la canzone di ${st>0?'+':''}${st} semitoni per avere accordi facili. `:'')+`Accordi della canzone: ${u.map(chIt).join(' · ')}`+(ukFull?'':' (versione semplice)'))}
 $('ukfull').onclick=()=>{ukFull=!ukFull;store.set('ukFull',ukFull);ukFullUI();if(cur&&cur.ch){cur.chL=null;if(!ukFull)ukAutoEasy();else ukChordToast(0)}};
 function ukFullUI(){$('ukfull').textContent=ukFull?'Accordi: completi':'Accordi: facili';$('ukfull').classList.toggle('on',!ukFull)}
 async function loadChords(){if(!cur||!ukOn)return;const me=cur,vid=cur.src==='youtube'&&cur.mode==='orig'?cur.playId:await origVideo();if(!vid||me!==cur)return;
@@ -1696,7 +1701,7 @@ async function loadChords(){if(!cur||!ukOn)return;const me=cur,vid=cur.src==='yo
     if(j.status==='error'){cur.chErr=true;$('ukfb').textContent=CLOUD?'Gli accordi di questa canzone non sono ancora pronti sul telefono':'Non riesco a ricavare gli accordi di questa versione';return}
     cur.chP=j.p||0;$('ukfb').textContent=j.status==='separate'?`Separo la musica dalla voce per trovare gli accordi… ${Math.round((j.p||0)*100)}%`:'Ricavo gli accordi dalla musica…';chTimer=setTimeout(poll,1500)};poll()}
 function ukStrumInfo(){if(!cur||!cur.ch)return;const bpm=cur.ch.bpm>130?cur.ch.bpm/2:cur.ch.bpm;cur.chPat=strumFor(bpm,cur.ch.meter,ukEasy);
-  $('ukinfo').textContent=`Ritmo: ${STRUM_TXT(cur.chPat)} · ${Math.round(bpm)} battiti al minuto${cur.ch.meter===3?' · in 3':''}`}
+  $('ukinfo').textContent=(ukCapo()?`Capotasto: tasto ${ukCapo()} · `:'')+`Ritmo: ${STRUM_TXT(cur.chPat)} · ${Math.round(bpm)} battiti al minuto${cur.ch.meter===3?' · in 3':''}`}
 let ukLast=0,ukDet=null,ukShown='';
 function ukLoop(){requestAnimationFrame(ukLoop);if(!ukOn||!cur||$('stage').classList.contains('hide'))return;const cv=$('ukc');const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(!w)return;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
@@ -1717,10 +1722,10 @@ function ukLoop(){requestAnimationFrame(ukLoop);if(!ukOn||!cur||$('stage').class
     const act=tt<=t&&t<tt+(b1-b0)/2;g.fillStyle=act?'#ffb547':tt<t?'rgba(255,255,255,.3)':'rgba(255,255,255,.85)';g.fillText(ch==='D'?'↓':'↑',x,78)}}
   g.textAlign='left';g.fillStyle='rgba(255,255,255,.55)';g.fillRect(nowX-1,6,2,h-12);
   // cosa stai suonando
-  const now=performance.now();if(now-ukLast>100&&micStream){ukLast=now;ukDet=chordMic();if(cc){const target=cc[2],ok=chordOk(ukDet,target);
+  const now=performance.now();if(now-ukLast>100&&micStream){ukLast=now;ukDet=chordMic();if(cc){const cp=ukCapo(),target=cc[2],real=chT(target,cp),ok=chordOk(ukDet,real);
       if(t>cc[0]+0.35&&ukDet&&!ukDet.silent){cc.tot=(cc.tot||0)+1;if(ok)cc.hit=(cc.hit||0)+1;cc.res=cc.hit/cc.tot||0;cur.chStat.tot++;if(ok)cur.chStat.ok++}
       const fb=$('ukfb');if(!ukDet||ukDet.silent){fb.textContent='Suona: '+chIt(target);fb.className='ukfb'}
-      else if(ok){fb.textContent='Sento '+chIt(target)+' ✓ giusto!';fb.className='ukfb good'}else if(ukDet.n===target){fb.textContent='Quasi '+chIt(target)+': più deciso';fb.className='ukfb warn'}else{fb.textContent='Sento '+chIt(ukDet.n)+' · serve '+chIt(target);fb.className='ukfb warn'}
+      else if(ok){fb.textContent='Sento '+chIt(target)+' ✓ giusto!';fb.className='ukfb good'}else if(ukDet.n===real){fb.textContent='Quasi '+chIt(target)+': più deciso';fb.className='ukfb warn'}else{fb.textContent='Sento '+chIt(chT(ukDet.n,-cp))+' · serve '+chIt(target);fb.className='ukfb warn'}
       if(cur.chStat.tot>10)$('ukscore').textContent=`Accordi giusti: ${Math.round(cur.chStat.ok/cur.chStat.tot*100)}%`}}}
 requestAnimationFrame(ukLoop);
 
