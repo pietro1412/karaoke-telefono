@@ -13,7 +13,7 @@ async function capStart(){if(!ac||!micStream||CAP.stream===micStream)return;capS
   CAP.w=0;CAP.fr=[];CAP.ons=[];CAP.q=[];CAP.pit=new KD.Pitch(sr);CAP.on=new KD.Onset(sr);CAP.next=CAP.pit.size;CAP.lin=new Float32Array(CAP.pit.size+4096);
   const off=await capNode(me,capIn);if(CAP.stream!==me){off();return}CAP.off=off;wake(true)}
 // lo schermo resta acceso mentre canti o suoni
-let wkL=null;async function wake(on){try{if(on){if(!wkL&&navigator.wakeLock&&document.visibilityState==='visible'){wkL=await navigator.wakeLock.request('screen');wkL.addEventListener('release',()=>{wkL=null})}}else if(wkL){const w=wkL;wkL=null;await w.release()}}catch{}}
+let wkL=null;async function wake(on){try{if(on){if(!wkL&&navigator.wakeLock&&document.visibilityState==='visible'){const w=await navigator.wakeLock.request('screen');if(!CAP.stream){await w.release();return}wkL=w;w.addEventListener('release',()=>{if(wkL===w)wkL=null})}}else if(wkL){const w=wkL;wkL=null;await w.release()}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CAP.stream){wake(true);if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
 function capStop(){wake(false);if(CAP.off)CAP.off();CAP.off=null;CAP.stream=null}
 function capIn({t,x}){const R=CAP.ring,N=R.length,sr=CAP.sr,n=x.length;
