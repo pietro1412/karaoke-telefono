@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09080d">
 <title>Karaoke Italiano</title>
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Karaoke">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -261,6 +265,8 @@ code{background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-ra
 .wk{display:flex;gap:6px;height:96px;align-items:flex-end;max-width:520px}.wk div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.wk i{width:100%;max-width:24px;min-height:3px;border-radius:5px 5px 2px 2px;background:#ff7a5c}.wk small{color:var(--dim);font-size:11px}
 .cxres{max-width:640px;margin:0 auto}.cxsc{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.04em}.cxsc.g,.cxl .g{color:var(--ok)}.cxsc.m,.cxl .m{color:var(--warn)}.cxsc.b,.cxl .b{color:var(--bad)}.cxl div{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line);text-align:left}.cxl span{color:var(--dim)}.cxl b{text-align:right}
 .cxtip{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 0;text-align:left;color:var(--ink)}.cxtip b{display:block;color:#ff9a6c;font-size:13px;margin-bottom:2px}.spk{width:100%;max-width:420px;display:block;margin:4px 0 18px}.abar{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:var(--s3);padding:12px 18px;border-radius:14px;font-weight:600;width:max-content;max-width:90vw}
+.study{display:flex;gap:8px;justify-content:center;margin:0 0 8px}.study .chip,.chip.lnk{height:34px;font-size:13px;padding:0 12px}.chip.lnk{margin:4px 0}
+@media(max-width:640px){#wrongv{display:none!important}}
 #cxdia:empty{display:none}#cxdia{margin:0 0 10px}#lesson .row2{flex-wrap:wrap}
 </style>
 </head>
@@ -410,6 +416,7 @@ code{background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-ra
     <div class="hwoff hide" id="hwoff"><div><p>Accendi il microfono per vedere la tua voce sulla melodia</p><button class="btn pri" id="micon" style="margin-top:10px"><svg class="ico"><use href="#i-mic"/></svg>Attiva microfono</button></div></div>
   </div>
   <div class="ctl">
+    <div class="study" id="study"><button class="chip" id="stloop">↻ Ripeti</button><button class="chip" id="stspd">Velocità 1×</button><button class="chip" id="stline">Studia la frase</button></div>
     <div class="prog"><span id="tcur">0:00</span><div class="bar" id="bar"><i id="barf"></i></div><span id="tdur">0:00</span></div>
     <div class="btns">
       <button class="chip" id="mic" aria-label="Guida intonazione"><svg class="ico"><use href="#i-mic"/></svg><span>Guida</span></button>
@@ -439,9 +446,9 @@ code{background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-ra
     <div class="opt" id="ksugrow"><small id="ksug" style="color:var(--dim)"></small></div>
     <div class="opt"><span>Versione</span><button class="chip" id="alt"><svg class="ico"><use href="#i-skip"/></svg>Prova un'altra</button></div>
     <div class="opt"><span>Testo in anticipo / in ritardo</span><div class="stepper"><button id="om">−</button><b id="ov">0.0 s</b><button id="op">+</button></div></div>
-    <div class="opt"><span>Microfono</span><div class="seg"><button id="hpN">Casse del PC</button><button id="hpY">Cuffie col filo</button><button id="hpB">Cuffie Bluetooth</button></div></div>
+    <div class="opt"><span>Microfono</span><div class="seg"><button id="hpN">Senza cuffie</button><button id="hpY">Cuffie col filo</button><button id="hpB">Cuffie Bluetooth</button></div></div>
     <div class="opt"><span>Quale microfono</span><select id="micsel" style="max-width:260px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 10px"></select></div>
-    <div class="opt hide" id="latrow"><span>Ritardo cuffie</span><div class="seg"><button id="latv" disabled>–</button><button id="latgo">Rimisura</button></div></div>
+    <div class="opt" id="latrow"><span>Ritardo audio</span><div class="seg"><button id="latv" disabled>–</button><button id="latgo">Rimisura</button></div></div>
     <div class="opt"><span>Testo</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" id="lyEdit">Incolla il mio testo</button><button class="chip" id="lySync">Metti a tempo</button></div></div>
     <div class="opt"><span>Schermo intero</span><button class="chip" id="fs"><svg class="ico"><use href="#i-full"/></svg>Attiva</button></div>
     <div class="opt" style="color:var(--dim);font-size:13px" id="vinfo"></div>
@@ -748,6 +755,8 @@ function homeMsg(t){const p=$('sppanel');p.classList.remove('hide');p.textConten
 if(location.hash==='#spotify-ok'){history.replaceState(null,'',location.pathname);setTimeout(()=>homeMsg('Spotify collegato! Ora la musica arriva dal tuo Spotify.'),300)}
 if(location.hash==='#spotify-errore'){history.replaceState(null,'',location.pathname);setTimeout(()=>homeMsg('Collegamento a Spotify non riuscito, riprova.'),300)}
 refreshInfo();
+// Sul telefono si può installare come un'app e si apre anche senza rete
+if(CLOUD){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 // ================= Ricerca =================
 let lastResults=[];
@@ -773,7 +782,7 @@ function ytLoad(id){
   usingLocal=false;aud.pause();player=ytp;$('mini').classList.toggle('off',!store.get('video',true));
   if(!ytReady){ytQueue=id;return}
   if(!ytp){ytp=player=new YT.Player('yt',{videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0,origin:location.origin},
-      events:{onReady:e=>{if(!usingLocal)try{e.target.playVideo()}catch{}},onError:ytError,onStateChange:e=>{if(cur&&cur.src==='youtube'&&!usingLocal){setPlayBtn(e.data===1);if(e.data===1)hideToast()}}}});
+      events:{onReady:e=>{if(!usingLocal)try{e.target.playVideo()}catch{}},onError:ytError,onStateChange:e=>{if(cur&&cur.src==='youtube'&&!usingLocal){setPlayBtn(e.data===1);if(e.data===1){hideToast();if(cur.rate&&cur.rate!==1)setRate(cur.rate)}}}}});
   }else ytp.loadVideoById(id);
 }
 function ytError(){
@@ -950,7 +959,7 @@ $('lyrics').onclick=e=>{const p=e.target.closest('.l[data-i]');if(p&&cur&&cur.li
 async function openSong(s){
   prepHide();if(cur)stopMusic();
   {const r=store.get('recent',[]).filter(x=>!(x.track===s.track&&x.artist===s.artist));r.unshift({track:s.track,artist:s.artist,sartist:s.sartist||'',id:s.id||null,duration:s.duration||0});store.set('recent',r.slice(0,12));renderRecent()}
-  sc={lines:[],li:-1,acc:null};$('lscore').innerHTML='';
+  sc={lines:[],li:-1,acc:null};sReset();aud.playbackRate=1;try{ytp&&ytp.setPlaybackRate(1)}catch{}$('lscore').innerHTML='';$('study').classList.add('hide');
   cur={st:0,sartist:s.sartist||'',track:s.track,artist:s.artist,duration:s.duration||0,lines:[],plain:'',mode:'orig',src:source(),versions:[],vi:-1,idx:-2,off:0,uri:null,lid:s.id||null,coverKey:s.track+'|'+s.artist,mel:null,melKey:''};
   $('stage').classList.remove('hide');document.body.style.overflow='hidden';
   $('st').textContent=s.track;$('sa').textContent=s.artist;$('modet').textContent='Con voce';$('mode').classList.remove('on');
@@ -967,7 +976,7 @@ async function openSong(s){
     if(id){const L=await api('/api/lyrics?id='+id);if(me!==cur)return;cur.lid=id;cur.lines=parseLRC(L.syncedLyrics||'');attachWords(cur.lines,L.words||[]);cur.plain=L.plainLyrics||'';if(!cur.duration)cur.duration=L.duration||0;cur.key='off:'+id}
   }catch{}
   if(me!==cur)return;
-  cur.st=CLOUD?0:store.get('key:'+songKey(),0);cur.oct=store.get('oct:'+songKey(),0);keyUI();cur.offKey=cur.key?cur.key.replace(/^off:/,'off2:'):'';cur.manual=store.get(cur.offKey||'x',null);cur.off=cur.manual??0;showOff();renderLyrics();
+  cur.st=CLOUD?0:store.get('key:'+songKey(),0);cur.oct=store.get('oct:'+songKey(),0);keyUI();cur.offKey=cur.key?cur.key.replace(/^off:/,'off2:'):'';cur.manual=store.get(cur.offKey||'x',null);cur.off=cur.manual??0;showOff();renderLyrics();studyUI();
   if(!cur.lines.length)toast(cur.plain?'Il testo di questa canzone non è a tempo. Puoi metterlo a tempo tu in un minuto:':'Testo non trovato. Puoi incollarlo tu:',cur.plain?[['Metti a tempo',()=>$('lySync').click()]]:[['Incolla il testo',()=>$('lyEdit').click()]]);
   findVersions();
 }
@@ -986,7 +995,7 @@ async function loadMelody(){
   const poll=async()=>{if(me!==cur||cur.melKey!==key)return;
     let j;try{j=await api(`/api/melody?vid=${encodeURIComponent(vid)}&play=${encodeURIComponent(play)}&lid=${cur.lid||''}`)}catch{j={status:'error'}}
     if(me!==cur||cur.melKey!==key)return;
-    if(j.status==='done'){cur.mel=j.notes.map(n=>({a:n[0],b:n[1],m:n[2]+(cur.st||0)+(cur.oct||0),hit:0,tot:0}));setTimeout(suggestKey,300);cur.sync=j.sync||null;if(j.align&&cur.lines.length){applyAlign(j.align)}else if(j.lyr!=null&&cur.manual==null&&cur.lines.length&&cur.src==='youtube'){cur.off=-Math.round(j.lyr*100)/100;cur.idx=-2;showOff()}
+    if(j.status==='done'){cur.mel=j.notes.map(n=>({a:n[0],b:n[1],m:n[2]+(cur.st||0)+(cur.oct||0),hit:0,tot:0}));setTimeout(suggestKey,300);setTimeout(studyUI,50);cur.sync=j.sync||null;if(j.align&&cur.lines.length){applyAlign(j.align)}else if(j.lyr!=null&&cur.manual==null&&cur.lines.length&&cur.src==='youtube'){cur.off=-Math.round(j.lyr*100)/100;cur.idx=-2;showOff()}
       if(cur.mel.length){const ms=cur.mel.map(n=>n.m);cur.melLo=Math.min(...ms);cur.melHi=Math.max(...ms)}
       hwStatus(cur.mel.length?(cur.src==='spotify'?'Melodia pronta (dalla versione YouTube)':'Melodia pronta'):'Melodia non trovata: vedi solo la tua voce');releasePlay(me);return}
     if(j.status==='deps'){if(/^error/.test(j.detail||'')){hwStatus('Guida melodia non disponibile su questo PC');releasePlay(me);return}hwStatus('Preparo gli strumenti per la melodia (solo la prima volta)…');prepShow('Preparo gli strumenti (solo la prima volta)…',0.03);melTimer=setTimeout(poll,4000);return}
@@ -1002,6 +1011,7 @@ let lastCount=-1;
 function tick(){
   requestAnimationFrame(tick);if(!cur)return;
   const raw=nowTime();if(raw==null)return;
+  if(cur.loop&&cur.playing!==false){const P=cur.loop;if(raw>P.b||raw<P.a-2){seek(P.a);cur.idx=-2}}if(cur.want!=null&&cur.lines.length&&cur.playing&&raw>0.1&&!cur.pending){const i=cur.want;cur.want=null;setLoop(i,1);setRate(0.75);seek(cur.loop.a)}
   const d=duration();$('tcur').textContent=fmt(raw);$('tdur').textContent=fmt(d);$('barf').style.width=(d?Math.min(100,raw/d*100):0)+'%';
   if(!cur.lines.length||sync)return;
   const t=raw-latOut()+cur.off,L=cur.lines;let i=-1;for(let k=0;k<L.length;k++){if(L[k].t<=t)i=k;else break}
@@ -1039,6 +1049,14 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==
 let tt;
 function toast(t,actions=[]){const n=$('toast');n.innerHTML=esc(t)+(actions.length?'<div class="acts">'+actions.map((a,i)=>`<button class="btn" data-a="${i}">${esc(a[0])}</button>`).join('')+'</div>':'');
   n.querySelectorAll('button').forEach(b=>b.onclick=()=>{hideToast();actions[+b.dataset.a][1]()});n.classList.remove('hide');clearTimeout(tt);if(!actions.length)tt=setTimeout(hideToast,7000)}
+// ===== Studio: ripeti una frase, rallenta =====
+function studyUI(){if(!cur)return;const l=cur.loop;$('stloop').textContent=l?`↻ Ripeto ${l.n===1?'1 riga':l.n+' righe'}`:'↻ Ripeti';$('stloop').classList.toggle('on',!!l);$('stspd').textContent='Velocità '+String(cur.rate||1).replace('.',',')+'×';$('stspd').classList.toggle('on',(cur.rate||1)!==1);$('stline').classList.toggle('hide',!(cur.mel&&cur.mel.length));$('study').classList.toggle('hide',!cur.lines.length)}
+function lineNow(){const L=cur.lines;let i=Math.max(0,cur.idx);while(i<L.length&&!L[i].text)i++;return Math.min(i,L.length-1)}
+function setLoop(i,n){const L=cur.lines;if(!n){cur.loop=null;studyUI();return}let j=i,k=0;while(j<L.length&&k<n){if(L[j].text)k++;j++}const e=L[j]?L[j].t:L[L.length-1].t+7;cur.loop={i,n,a:Math.max(0,L[i].t-cur.off-1),b:Math.max(L[i].t+1.5,e)-cur.off+0.25};studyUI()}
+$('stloop').onclick=()=>{if(!cur||!cur.lines.length)return;const l=cur.loop;if(!l)setLoop(lineNow(),1);else if(l.n===1)setLoop(l.i,2);else if(l.n===2)setLoop(l.i,4);else setLoop(0,0);if(cur.loop&&!l)toast('Ripeto questa riga finché vuoi. Tocca ancora per 2 righe, poi 4, poi stop.')};
+function setRate(r){if(!cur)return;cur.rate=r;sReset();try{usingLocal?aud.playbackRate=r:ytp&&ytp.setPlaybackRate(r)}catch{}studyUI()}
+$('stspd').onclick=()=>{if(cur)setRate({1:.75,.75:.5,.5:1}[cur.rate||1])};
+$('stline').onclick=()=>{if(cur&&cur.lines.length)studyLine(cur.loop?cur.loop.i:lineNow())};
 function hideToast(){$('toast').classList.add('hide')}
 
 // ================= Cuffie / casse =================
@@ -1046,7 +1064,7 @@ const isBT=()=>store.get('bt',false);
 function latAll(){return isBT()?store.get('lat',0.25):0}
 function latOut(){return latAll()*0.75}
 function hpUI(){const h=store.get('cuffie_on',false),b=isBT();$('hpY').classList.toggle('on',h&&!b);$('hpN').classList.toggle('on',!h);$('hpB').classList.toggle('on',b);
-  $('latrow').classList.toggle('hide',!b);$('latv').textContent=store.get('lat',null)!=null?Math.round(store.get('lat')*1000)+' ms':'da misurare'}hpUI();
+  {const v=b?store.get('lat',null):store.get('latR:'+latMode(),null);$('latv').textContent=v!=null?Math.round(v*1000)+' ms':'da misurare'}}hpUI();
 async function setHp(v){store.set('cuffie_on',!!v);store.set('bt',v==='bt');hpUI();if(guide){micStop();await guideOn()}if(v==='bt'&&store.get('lat',null)==null)openCalib()}
 $('hpY').onclick=()=>setHp(true);$('hpN').onclick=()=>setHp(false);$('hpB').onclick=()=>setHp('bt');$('latgo').onclick=()=>openCalib();
 let calRun=false;
@@ -1148,8 +1166,11 @@ async function capNode(stream,cb){ // collega un microfono a una funzione che ri
 async function capStart(){if(!ac||!micStream||CAP.stream===micStream)return;capStop();CAP.stream=micStream;const me=micStream,sr=ac.sampleRate;
   if(CAP.sr!==sr||!CAP.ring){CAP.sr=sr;CAP.ring=new Float32Array(Math.round(sr*60))}
   CAP.w=0;CAP.fr=[];CAP.ons=[];CAP.q=[];CAP.pit=new KD.Pitch(sr);CAP.on=new KD.Onset(sr);CAP.next=CAP.pit.size;CAP.lin=new Float32Array(CAP.pit.size+4096);
-  const off=await capNode(me,capIn);if(CAP.stream!==me){off();return}CAP.off=off}
-function capStop(){if(CAP.off)CAP.off();CAP.off=null;CAP.stream=null}
+  const off=await capNode(me,capIn);if(CAP.stream!==me){off();return}CAP.off=off;wake(true)}
+// lo schermo resta acceso mentre canti o suoni
+let wkL=null;async function wake(on){try{if(on){if(!wkL&&navigator.wakeLock&&document.visibilityState==='visible'){wkL=await navigator.wakeLock.request('screen');wkL.addEventListener('release',()=>{wkL=null})}}else if(wkL){const w=wkL;wkL=null;await w.release()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CAP.stream){wake(true);if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
+function capStop(){wake(false);if(CAP.off)CAP.off();CAP.off=null;CAP.stream=null}
 function capIn({t,x}){const R=CAP.ring,N=R.length,sr=CAP.sr,n=x.length;
   for(let i=0;i<n;i++)R[(CAP.w+i)%N]=x[i];CAP.w+=n;CAP.tEnd=t+n/sr;
   const P=CAP.pit,L=CAP.lin;L.copyWithin(0,n);L.set(x,L.length-n);
@@ -1257,28 +1278,30 @@ let sc={lines:[],li:-1,acc:null};
 const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100);
 const cls3=v=>v>=75?'g':v>=50?'m':'b';
 function lineIndexAt(t){const L=cur.lines;let i=-1;for(let k=0;k<L.length;k++){if(L[k].t<=t+cur.off)i=k;else break}return i}
-function newAcc(i){return{i,f:0,v:0,ph:0,pt:0,notes:new Map(),onsets:[],prevV:false}}
+// Orologio audio <-> tempo della canzone (mediana degli ultimi secondi: il tempo di YouTube va a scatti)
+let sMap=[],sEp=0;const sReset=()=>{sMap=[];sEp++};
+function songClock(raw){if(!ac||raw==null||cur.playing===false){if(sMap.length)sReset();return}const a=ac.currentTime,r=cur.rate||1,o=raw-a*r;if(sMap.length&&(Math.abs(o-KD.med(sMap.map(x=>x.o)))>0.35||sMap[0].r!==r))sReset();sMap.push({a,o,r});if(sMap.length>90)sMap.shift()}
+const songLat=()=>latKnown()?latRhythm():latAll()+0.04;
 function scoreFrame(t,m,active,mel){
-  if(!cur.lines.length||sync)return;
+  songClock(nowTime());if(!cur.lines.length||sync)return;
   const i=lineIndexAt(t);
-  if(!sc.acc||sc.acc.i!==i){if(sc.acc)closeLine(sc.acc);sc.acc=newAcc(i)}
-  const A=sc.acc;if(i<0||!cur.lines[i].text)return;
-  A.f++;const v=m!=null;if(v)A.v++;
-  if(v&&!A.prevV)A.onsets.push(t);A.prevV=v;
-  if(active&&v){A.pt++;const dd=Math.abs(m-active.m);A.ph+=dd<0.4?1:dd<0.75?0.5:0}
-  if(active&&!A.notes.has(active))A.notes.set(active,null);
-  if(active&&v&&A.notes.get(active)==null)A.notes.set(active,t);
-  // nota cominciata un po' prima della barra
-  if(!active&&v&&mel.length){const nx=mel.find(n=>n.a>t&&n.a-t<0.35);if(nx&&!A.notes.has(nx))A.notes.set(nx,t)}
+  if(!sc.acc||sc.acc.i!==i){const A=sc.acc,me=cur,s=sc;sc.acc={i,at:t,ep:sEp};
+    // piccolo ritardo: aspetto che il microfono abbia consegnato la fine della riga
+    if(A&&A.ep===sEp&&t>A.at&&t-A.at<25){const M=sMap.slice();setTimeout(()=>{if(cur===me&&sc===s)closeLine(A,t,M)},650)}}
 }
-function closeLine(A){
-  if(A.i<0||!cur.lines[A.i]?.text||A.f<20)return;
-  if(A.v<6)return; // non hai cantato questa riga
-  const r={i:A.i,text:cur.lines[A.i].text,pitch:null,time:null,lean:0};
-  if(A.pt>=10)r.pitch=pct((A.ph/A.pt-0.15)/0.7);
-  const errs=[];for(const[n,t0]of A.notes){if(t0==null)continue;errs.push(t0-n.a)}
-  if(errs.length>=2){r.time=pct(errs.reduce((s,e)=>s+Math.max(0,1-Math.max(0,Math.abs(e)-0.08)/0.35),0)/errs.length);r.lean=errs.reduce((a,b)=>a+b,0)/errs.length}
-  else{const st=cur.lines[A.i].t-cur.off,e=(A.onsets[0]??st)-st;r.time=pct(1-Math.max(0,Math.abs(e)-0.12)/0.6);r.lean=e}
+// Fine riga: rileggo a freddo la voce registrata e la confronto con le note
+function closeLine(A,t1,M){
+  if(A.i<0||!cur.lines[A.i]?.text||!M||M.length<20||!CAP.ring)return;const r0=M[0].r,o=KD.med(M.map(x=>x.o)),lat=songLat(),S=t=>(t-lat)*r0+o,I=s=>(s-o)/r0+lat;
+  const F=capFrames(I(A.at-0.4),I(t1+0.4)).map(f=>({t:S(f.t),m:f.m,rms:f.rms})),v=F.filter(f=>f.m!=null&&f.t>=A.at);if(v.length<20)return; // non hai cantato questa riga
+  const mel=(cur.mel||[]).filter(n=>n.a>=A.at-0.3&&n.a<t1-0.05&&n.b-n.a>=0.08),r={i:A.i,text:cur.lines[A.i].text,pitch:null,time:null,lean:0,notes:[]};
+  const d=[];for(const n of mel)for(const f of F)if(f.m!=null&&f.t>=n.a+0.05&&f.t<n.b)d.push(f.m-n.m);const O=d.length?Math.round(KD.med(d)/12)*12:0;let ph=0,pt=0;const errs=[];
+  mel.forEach((n,k)=>{const p=k&&n.a-mel[k-1].b<0.12?mel[k-1].m+O:null,on=KD.noteOn(F,p,n.m+O,n.a,n.b+0.15,0.2);if(on!=null&&n.b-n.a>0.12)errs.push(on-n.a)});
+  // chi parte tardi non viene punito due volte: confronto le note tenendo conto del suo ritardo
+  const lag=errs.length>=2?Math.max(-0.2,Math.min(0.3,KD.med(errs))):0;
+  for(const n of mel){const f=F.filter(z=>z.m!=null&&z.t>=n.a+lag+0.05&&z.t<n.b+lag-0.01).map(z=>{let e=z.m-O-n.m;while(e>6.5)e-=12;while(e<-6.5)e+=12;return e});for(const e of f){pt++;ph+=Math.abs(e)<0.4?1:Math.abs(e)<0.75?0.5:0}if(f.length>=4)r.notes.push({m:n.m,b:KD.med(f)*100,d:n.b-n.a})}
+  if(pt>=15)r.pitch=pct((ph/pt-0.15)/0.7);
+  if(errs.length>=2){r.time=pct(errs.reduce((s,e)=>s+Math.max(0,1-Math.max(0,Math.abs(e)-0.08)/0.35),0)/errs.length);r.lean=KD.med(errs)}
+  else{const st=cur.lines[A.i].t-cur.off,e=v[0].t-st;r.time=pct(1-Math.max(0,Math.abs(e)-0.12)/0.6);r.lean=Math.abs(e)<1.5?e:0}
   sc.lines.push(r);showLineScore(r);
 }
 function showLineScore(r){const b=[];
@@ -1287,27 +1310,32 @@ function showLineScore(r){const b=[];
   b.push(`<span class="${cls3(r.time)}">Tempo ${r.time}%${lean}</span>`);$('lscore').innerHTML=b.join('')}
 function songKey(){return cur?(cur.track+'|'+cur.artist).toLowerCase():''}
 function finishSong(closing){
-  if(!cur||!sc)return;if(sc.acc){closeLine(sc.acc);sc.acc=null}
-  const L=sc.lines;if(L.length<3){sc.lines=[];return}
+  if(!cur||!sc)return;sc.acc=null;
+  // se hai ripetuto una riga conta l'ultima volta
+  const L=[...new Map(sc.lines.map(x=>[x.i,x])).values()];if(L.length<3){sc.lines=[];return}
   const P=L.filter(x=>x.pitch!=null),avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null;
   const pitch=avg(P.map(x=>x.pitch)),time=avg(L.map(x=>x.time)),lean=L.reduce((s,x)=>s+x.lean,0)/L.length;
   const total=pitch==null?time:Math.round(pitch*0.6+time*0.4);
   const k='hist:'+songKey(),h=store.get(k,[]);h.push({d:Date.now(),total,pitch,time});store.set(k,h.slice(-30));
   const worst=[...L].sort((a,b)=>((a.pitch??a.time)+a.time)-((b.pitch??b.time)+b.time)).slice(0,3);
-  const tips=[];
-  if(pitch!=null&&pitch<60)tips.push('Prima di questa canzone fai 5 minuti di "Scala C-D-E" nella sezione Allenati.');
-  if(Math.abs(lean)>0.12)tips.push(lean<0?'Tendi ad attaccare in anticipo: aspetta il colpo, ascolta la base.':'Tendi ad attaccare in ritardo: prendi fiato prima della riga.');
-  if(time<60)tips.push('Prova gli esercizi "Ritmo e rap" per allenare il tempo.');
+  const tips=[],NN=L.flatMap(x=>x.notes||[]),nb0=NN.length?KD.med(NN.map(n=>n.b)):0,ne=NN.length?KD.mean(NN.map(n=>Math.min(200,Math.abs(n.b)))):null;let hiT='';
+  if(NN.length>15){const q=[...NN].sort((a,b)=>a.m-b.m),t3=Math.floor(q.length/3),e=a=>KD.mean(a.map(n=>Math.min(200,Math.abs(n.b)))),lo=e(q.slice(0,t3)),hi=e(q.slice(-t3));if(hi>lo*1.5&&hi>45)hiT=`Le note alte (da ${noteName(q[q.length-t3].m)} in su) sono le più difficili: più fiato prima della salita e niente spinta.`;else if(lo>hi*1.5&&lo>45)hiT=`Le note basse (da ${noteName(q[t3].m)} in giù) scappano: canta più rilassato e vicino al microfono.`}
+  if(pitch!=null)feedSkill('int',pitch);if(L.length>4)feedSkill('rit',time);
+  if(hiT)tips.push(hiT);if(NN.length>15&&Math.abs(nb0)>18)tips.push(nb0<0?`Tendi a calare (${Math.round(-nb0)} centesimi in media): tieni il fiato vivo fino a fine parola.`:`Tendi a crescere (${Math.round(nb0)} centesimi in media): canta più rilassato.`);
+  if(pitch!=null&&pitch<60)tips.push('Studia le righe qui sopra una alla volta, prima piano e poi a velocità vera.');
+  if(Math.abs(lean)>0.12&&KD.sdev(L.map(x=>x.lean))<0.05)tips.push('Sei sempre spostato della stessa misura: forse è il ritardo del telefono. In Opzioni premi "Rimisura" accanto a Ritardo audio.');
+  else if(Math.abs(lean)>0.12)tips.push(lean<0?'Tendi ad attaccare in anticipo: aspetta il colpo, ascolta la base.':'Tendi ad attaccare in ritardo: prendi fiato prima della riga.');
+  if(time<60)tips.push('Per il tempo: fai "Sillabe a tempo" nella sezione Oggi.');
   if(!tips.length)tips.push('Ottimo lavoro! Prova la versione "Solo base" per metterti alla prova senza la voce guida.');
   const prev=h.length>1?h[h.length-2].total:null;
   $('sumCard').innerHTML=`<h2 style="margin:0;font-size:26px;letter-spacing:-.02em">${total>=80?'Grande!':total>=60?'Bene!':'Si migliora!'}</h2>
    <p style="color:var(--dim);margin:4px 0 0">${esc(cur.track)} · ${L.length} righe cantate${prev!=null?` · la volta scorsa ${prev}`:''}</p>
    <div class="big3"><div><b>${total}</b><small>Punteggio</small></div><div><b>${pitch??'–'}</b><small>Intonazione</small></div><div><b>${time}</b><small>Tempo</small></div></div>
    <b>I tuoi progressi su questa canzone</b><div class="hbars">${h.slice(-15).map((x,i,a)=>`<i class="${i===a.length-1?'last':''}" style="height:${Math.max(4,x.total)}%" title="${x.total}"></i>`).join('')}</div>
-   <b>Da ripassare</b><ul class="tips">${worst.map(x=>`<li>"${esc(x.text)}" · ${x.pitch!=null?'intonazione '+x.pitch+'%, ':''}tempo ${x.time}%</li>`).join('')}</ul>
-   <b>Consiglio</b><ul class="tips">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <b>Da ripassare</b><ul class="tips">${worst.map(x=>`<li>"${esc(x.text)}" · ${x.pitch!=null?'intonazione '+x.pitch+'%, ':''}tempo ${x.time}% <button class="chip lnk" data-rl="${x.i}">Allena questa</button></li>`).join('')}</ul>
+   ${ne!=null?`<p style="color:var(--dim);margin:0 0 10px">Errore medio sulle note: <b style="color:var(--ink)">${Math.round(ne)} centesimi</b> (100 = mezzo tono)</p>`:''}<b>Consiglio</b><ul class="tips">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <div class="row2"><button class="btn pri" id="sumAgain">Ricanta</button><button class="btn" id="sumClose">Chiudi</button></div>`;
-  $('sumModal').classList.remove('hide');const song={track:cur.track,artist:cur.artist,sartist:cur.sartist,id:cur.lid};
+  $('sumModal').classList.remove('hide');const song={track:cur.track,artist:cur.artist,sartist:cur.sartist,id:cur.lid};$('sumCard').querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{$('sumModal').classList.add('hide');const i=+b.dataset.rl;openSong(song).then(()=>{if(cur)cur.want=i})});
   $('sumClose').onclick=()=>$('sumModal').classList.add('hide');
   $('sumAgain').onclick=()=>{$('sumModal').classList.add('hide');openSong(song)};
   sc.lines=[];
@@ -1483,7 +1511,7 @@ function trainLoop(){
 }
 requestAnimationFrame(trainLoop);
 // ================= Impara: lezioni a livelli =================
-const latMode=()=>isBT()?'bt':store.get('cuffie_on',false)?'hp':'sp';
+function latMode(){return isBT()?'bt':store.get('cuffie_on',false)?'hp':'sp'}
 const latRhythm=()=>{const v=store.get('latR:'+latMode(),null);return v!=null?v:isBT()?latAll():(ac.outputLatency||ac.baseLatency||0)};
 const latKnown=()=>store.get('latR:'+latMode(),null)!=null;
 
@@ -2141,7 +2169,8 @@ const EXC={
  acc:{k:'u',sk:'acc',n:'Accordi puliti',min:2.5,why:'Un accordo suona bene solo se tutte e 4 le corde suonano. Qui le controllo una per una.',how:['Metti le dita come nel disegno.','Pizzica una corda alla volta quando te lo chiedo.','Alla fine strimpella tutto insieme.'],
   async run(X){const L=X.L,G=[['C'],['Am','C'],['F','C7'],['A7','F'],['G7','Am'],['G','F'],['Em','G'],['Dm','G7'],['D','A'],['Bb','E7']][X.test?0:L-1],N=['G','C','E','A'],bad={};let pts=0,tot=0,cl=0;
    for(const ch of G){const fr=[...UKF[ch]].map(Number);$('cxdia').innerHTML=ukDiagram(ch,1.5);nb('lxbig',null,ch);msg('Ascolta '+ch,'','Intanto metti le dita');ukStrum(ch,ac.currentTime+0.15,true,0.3);await until(X,ac.currentTime+2.6);
-     for(let i=0;i<4;i++){let tr=0,ok=false;while(tr<3&&!ok){msg(tr?$('lxmsg').textContent:`Pizzica solo la corda ${N[i]}`,tr?'warn':'',`${ch} · corda ${i+1} di 4${fr[i]?` · dito al tasto ${fr[i]}`:' · a vuoto'}`);const o=await nextHit(X,12);if(!o){tr=3;msg('Non ho sentito la corda','warn');await sleep(900);break}await until(X,o.t+0.75);const r=stringCheck(o.t,UK_OPEN[i]+fr[i]);if(r.ok){ok=true;beep(1046,0.08,0.08)}else{tr++;const near=r.m==null?null:Math.round(r.m)-UK_OPEN[i];
+     for(let i=0;i<4;i++){let tr=0,ok=false;while(tr<3&&!ok){msg(tr?$('lxmsg').textContent:`Pizzica solo la corda ${N[i]}`,tr?'warn':'',`${ch} · corda ${i+1} di 4${fr[i]?` · dito al tasto ${fr[i]}`:' · a vuoto'}`);const o=await nextHit(X,12);if(!o){tr=3;msg('Non ho sentito la corda','warn');await sleep(900);break}await until(X,o.t+0.75);const r=stringCheck(o.t,UK_OPEN[i]+fr[i]);if(!r.ok&&r.m!=null&&fr.some((f,j)=>j<i&&Math.abs(UK_OPEN[j]+f-r.m)<0.4))r.mute=true; // sento ancora la corda di prima: questa è spenta
+           if(r.ok){ok=true;beep(1046,0.08,0.08)}else{tr++;const near=r.m==null?null:Math.round(r.m)-UK_OPEN[i];
            msg(r.mute?`Corda ${N[i]} spenta: ${fr[i]?'premi più forte, vicino alla barretta di metallo':'un altro dito la sta toccando'}`:near===0&&fr[i]?`Corda ${N[i]} a vuoto: premi il tasto ${fr[i]}`:near>0&&near<12?`Corda ${N[i]}: stai premendo il tasto ${near}, serve ${fr[i]||'a vuoto'}`:`Sento ${noteName(r.m)}: serve la corda ${N[i]} (${noteName(UK_OPEN[i]+fr[i])})`,'warn');bad[N[i]]=(bad[N[i]]||0)+1;await sleep(500);live(X)}CAP.q=[]}
        pts+=ok?[1,.6,.35][tr]:0;tot++;if(ok&&!tr)cl++;cxBar(tot/(G.length*4))}
      msg('Ora strimpella tutto!','good','Un colpo solo, dall\'alto in basso');const o=await nextHit(X,8);if(o){await until(X,o.t+0.5);const r=KD.strum(capGet(o.t+0.05,o.t+0.47),0,CAP.sr,fr);const good=r&&!r.silent&&r.missing.length===0&&r.wrong.length===0;tot++;pts+=good?1:r&&r.score>0.8?0.6:0.2;msg(good?ch+' pulito ✓':r&&r.missing&&r.missing.length?`Manca la corda ${r.missing.map(z=>N[z.i]).join(' e ')}`:'C\'è una nota di troppo',good?'good':'warn','');await sleep(1200);live(X)}else tot++}
@@ -2155,6 +2184,14 @@ const EXC={
  str:{k:'u',sk:'str',n:'Strimpellata a tempo',min:2,why:'La mano destra è il tuo batterista: deve essere regolare.',how:['Ascolta lo schema (↓ giù, ↑ su).','Suonalo con la guida.','Poi da solo sul metronomo. La mano non si ferma mai.'],
   async run(X){const L=X.L,T=[['D.D.D.D.',66,'C'],['D.D.D.D.',84,'C'],['D.DUD.DU',66,'C'],['DUDUDUDU',72,'Am'],['D.DU.UDU',68,'C'],['D.DU.UDU',84,'F'],['D.D.DUDU',96,'Am'],['D.DU.UDU',104,'C'],['DU.U.UDU',96,'F'],['D.DU.UDU',120,'C']],[p,bpm,ch]=T[X.test?0:L-1];$('cxdia').innerHTML=ukDiagram(ch,1.2)+`<div style="font-size:26px;font-weight:800;letter-spacing:.12em;align-self:center">${STRUM_TXT(p)}</div>`;return hitTask(X,{pat:p.replace(/[DU]/g,'x'),dir:p,bpm,sk:'str',demo:(t,c,v,bus)=>ukStrum(ch,t,c==='D',v*0.8,bus),say:'strimpella'})}}
 };
+// una frase della canzone aperta, spostata nella tua zona comoda
+EXC.frase={k:'v',sk:null,hid:true,n:'Studia la frase',min:1.5,why:'',how:[],async run(X){const p=X.phrase,L=[];let t=p.n[0].a;for(const n of p.n){if(n.a-t>0.06)L.push({d:(n.a-t)/p.sp});L.push({m:n.m+p.sh,d:Math.max(0.14,n.b-n.a)/p.sp,leg:1});t=n.b}
+   const o={notes:L,bpm:60,clicks:false,lead:1.6,sub:'«'+p.text+'»'};await singPass(X,{...o,kind:'listen'});if(X.skipTo!=='solo'){await singPass(X,{...o,kind:'with'})}const P=singMeasure(await singPass(X,{...o,kind:'solo'}));const ok=okN(P),hit=ok.filter(r=>Math.abs(r.bias)<=50).length,sc=P.R.reduce((a,r)=>a+(r.none?0:KD.vote.pitch(r.bias,45)),0)/P.R.length,w=P.R.map((r,i)=>[i,r]).filter(z=>!z[1].none).sort((a,b)=>Math.abs(b[1].bias)-Math.abs(a[1].bias))[0],T=ok.filter(r=>r.err!=null).map(r=>r.err);
+   if(sc>0){skObs('int',sc,0.2)}return{score:sc,P,lines:[['Note giuste',`${hit} su ${P.R.length}`,hit/P.R.length>=0.8?'g':hit/P.R.length>=0.5?'m':'b'],['Errore medio',ok.length?cents(KD.mean(ok.map(r=>Math.abs(r.bias)))):'–',''],['Tempo',T.length>1?`±${Math.round(KD.sdev(T)*1000)} ms`:'–','']],
+    tip:!ok.length?'Non ti ho sentito: canta più vicino al telefono.':w&&Math.abs(w[1].bias)>40?`Il punto più difficile è la nota ${w[0]+1} (${noteName(P.N[w[0]].m)}): sei ${w[1].bias<0?'sotto':'sopra'} di ${cents(w[1].bias)}.`:'Frase a posto: provala con la canzone.'}}};
+function phraseOf(i){const L=cur.lines,a=L[i].t-cur.off-0.35,nx=L.slice(i+1).find(x=>x.t>L[i].t),b=nx?nx.t-cur.off-0.15:a+8;let n=(cur.mel||[]).filter(z=>z.a>=a&&z.a<b&&z.b-z.a>=0.09).map(z=>({a:z.a,b:z.b,m:z.m}));if(n.length<2)return null;const lo=Math.min(...n.map(z=>z.m)),hi=Math.max(...n.map(z=>z.m)),r=store.get('range',null);let sh=0;if(r){let bs=1e9;for(let s=-18;s<=18;s++){const c=Math.max(0,r.lo+1-lo-s)*2+Math.max(0,hi+s-(r.hi-2))*2+Math.abs(s%12)*0.15+Math.abs(s)*0.02;if(c<bs){bs=c;sh=s}}}return{n,text:L[i].text,sh,sp:1}}
+function studyLine(i){const p=phraseOf(i);if(!p){toast('In questa riga non ho abbastanza note da studiare.');return}if(cur.playing)$('play').click();const E=EXC.frase,go=sp=>{p.sp=sp;cxRun('frase',{L:1,phrase:p})};cxOpen('Studia la frase',cur.track);
+  $('lxbody').innerHTML=`<div class="theory"><h2>«${esc(p.text)}»</h2><p>${p.n.length} note${p.sh%12?`, spostate di ${Math.abs(p.sh)} semitoni ${p.sh<0?'sotto':'sopra'} per la tua voce`:''}. Prima ascolti, poi la canti con la guida, poi da solo.</p><div class="row2"><button class="btn pri" id="cxs1">Inizia piano</button><button class="btn" id="cxs2">Velocità vera</button></div></div>`;$('cxs1').onclick=()=>go(0.75);$('cxs2').onclick=()=>go(1)}
 // colpo successivo (corda o strimpellata)
 async function nextHit(X,max){CAP.q=[];const t0=ac.currentTime+0.15;window.__khit?.();while(ac.currentTime<t0+max){live(X);const o=CAP.q.shift();if(o&&o.t>t0)return o;await sleep(25)}return null}
 // una corda sola: nota giusta? suona abbastanza a lungo?
@@ -2194,16 +2231,16 @@ function cxRecord(id,r,X){const E=EXC[id],out={};const D=store.get('cdays',{}),k
   skSet(E.sk,(L-1)*10+r.score/10,prof()[E.sk]&&prof()[E.sk].v!=null?0.4:1,r.raw);const bk='cbad',B=store.get(bk,{});if(r.score>=82&&L<10){C[E.sk]=L+1;out.up=L+1;B[E.sk]=0}else if(r.score<45){B[E.sk]=(B[E.sk]||0)+1;if(B[E.sk]>=2&&L>1){C[E.sk]=L-1;out.dn=L-1;B[E.sk]=0}}else B[E.sk]=0;store.set('clv',C);store.set(bk,B);return out}
 
 // ---------- schermate di un esercizio ----------
-let CX=null;
+let CX=null,instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 function cxOpen(title,sm){lxStop();LL=null;$('lesson').classList.remove('hide');document.body.style.overflow='hidden';$('lxtitle').innerHTML=`<small>${esc(sm||'')}</small><b>${esc(title)}</b>`;$('lxclose').onclick=cxClose;$('lesson').scrollTop=0}
 function cxClose(){if(CX){CX.on=false;CX=null}lxStop();if(cxPlay){try{cxPlay.stop()}catch{}cxPlay=null}$('lesson').classList.add('hide');document.body.style.overflow='';$('lxclose').onclick=closeLesson;if(!cur&&!tunOn)micStop();renderCoach();try{renderLearn()}catch{}}
 // Apre un esercizio. o: {test, step:'2 di 5', next:fn(r), L}
-function coachEx(id,o={}){const E=EXC[id],L=o.L||(E.sk?lvOf(E.sk):1);cxOpen(E.n,(o.step?o.step+' · ':'')+(o.test?'Prova iniziale':E.sk?`Livello ${L} di 10`:'Preparazione'));
+function coachEx(id,o={}){const E=EXC[id],L=o.L||(o.test?5:E.sk?lvOf(E.sk):1);cxOpen(E.n,(o.step?o.step+' · ':'')+(o.test?'Prova iniziale':E.sk?`Livello ${L} di 10`:'Preparazione'));
   $('lxbody').innerHTML=`<div class="theory"><h2>${esc(E.n)}</h2><p>${esc(E.why)}</p><div class="how"><b>Come si fa</b><ol>${E.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
    <p style="color:var(--dim);font-size:15px">${store.get('cuffie_on',false)?'':E.k==='v'?'Con le cuffie le misure sono più precise. Tieni il telefono a una spanna dalla bocca.':'Appoggia il telefono vicino all\'ukulele, in una stanza silenziosa.'}</p>
    <div class="row2"><button class="btn pri" id="cxgo">Inizia</button>${o.next?'<button class="btn" id="cxsk">Salta</button>':''}</div></div>`;
   $('cxgo').onclick=()=>cxRun(id,{...o,L});if($('cxsk'))$('cxsk').onclick=()=>o.next(null)}
-async function cxRun(id,o){const E=EXC[id];const X=CX={on:true,bus:[],L:o.L,test:!!o.test,stop(){X.on=false;for(const b of X.bus)try{b.disconnect()}catch{}},exit(){cxClose()},again(){cxRun(id,o)}};
+async function cxRun(id,o){const E=EXC[id];const X=CX={on:true,bus:[],L:o.L,test:!!o.test,phrase:o.phrase,stop(){X.on=false;for(const b of X.bus)try{b.disconnect()}catch{}},exit(){cxClose()},again(){cxRun(id,o)}};
   LX={stop:X.stop};cxStage(X,E.n);if(!await micStart()){msg('Consenti il microfono per fare l\'esercizio','warn','Tocca Ricomincia dopo aver dato il permesso');return}
   let r;try{hist=[];await capStart();await sleep(250);r=await E.run(X)}catch(e){if(e===STOP)return;console.error(e);msg('Qualcosa è andato storto. Tocca Ricomincia.','warn');return}
   if(!X.on)return;X.on=false;LX=null;if(!r.noscore)r.score=Math.max(0,Math.min(100,Math.round(r.score||0)));const ch=cxRecord(id,r,X);cxResult(id,o,r,ch)}
@@ -2223,11 +2260,11 @@ function checkup(){const list=[...(wantV()?['rng','int','ten','att','ore','rit',
 function cxDone(t,s,extra=''){cxOpen(t,'Percorso');$('lxbody').innerHTML=`<div class="lres"><h2>${esc(t)}</h2><p>${esc(s)}</p>${bars()}${extra}<div class="row2" style="justify-content:center;margin-top:16px"><button class="btn pri" id="cxend">Fine</button></div></div>`;$('cxend').onclick=cxClose}
 
 // ---------- allenamento di oggi ----------
-function need(sk){const o=prof()[sk],d=o&&o.at?dayN()-dayN(o.at):9;return(100-(o&&o.v!=null?o.v:5))+Math.min(9,d)*7}
+function need(sk){const o=prof()[sk],d=o&&o.at?dayN()-dayN(o.at):9;return(100-(o&&o.v!=null?o.v:5))+Math.min(7,d)*4}
 function planToday(){const S=store.get('cplan',null),k=dayN(),mn=store.get('cmin',10);if(S&&S.d===k&&S.mn===mn&&S.v===wantV()&&S.u===wantU())return S;
-  const L=[];let left=mn;const add=id=>{L.push(id);left-=EXC[id].min+0.4};const by=t=>Object.keys(SK).filter(s=>SK[s].k===t).sort((a,b)=>need(b)-need(a));const V=wantV()?by('v'):[],U=wantU()?by('u'):[];
+  const L=[];let left=mn;const add=id=>{L.push(id);left-=EXC[id].min+0.3};const by=t=>Object.keys(SK).filter(s=>SK[s].k===t).sort((a,b)=>need(b)-need(a));const V=wantV()?by('v'):[],U=wantU()?by('u'):[];
   if(V.length)add('warm');if(U.length&&mn>5&&Date.now()-store.get('uktun',0)>43200000)add('tun');let iv=0,iu=0,turn=0;const uShare=V.length&&U.length?0.4:U.length?1:0;let tu=0,tt=0;
-  while(left>1&&(iv<V.length||iu<U.length)){const u=iu<U.length&&(iv>=V.length||(tt?tu/tt:0)<uShare&&turn>0);const id=u?U[iu++]:V[iv++];tt+=EXC[id].min;if(u)tu+=EXC[id].min;add(id);turn++}
+  while(left>0.5&&(iv<V.length||iu<U.length)){const u=iu<U.length&&(iv>=V.length||(tt?tu/tt:0)<uShare&&turn>0);const id=u?U[iu++]:V[iv++];tt+=EXC[id].min;if(u)tu+=EXC[id].min;add(id);turn++}
   if(!L.some(x=>x!=='warm'&&x!=='tun')&&(V[0]||U[0]))add(V[0]||U[0]);const P={d:k,mn,v:wantV(),u:wantU(),l:L,i:0};store.set('cplan',P);return P}
 function runPlan(){const P=planToday();const go=()=>{const Q=planToday();if(Q.i>=Q.l.length){const D=store.get('cdays',{})[dayN()]||{ex:[]};const b=D.ex.filter(e=>e[1]!=null).sort((x,y)=>y[1]-x[1]),w=b[b.length-1];cxDone('Allenamento finito!',b.length?`Il migliore di oggi: ${EXC[b[0][0]].n} (${b[0][1]}). ${b.length>1&&w[1]<70?`Domani si insiste su: ${EXC[w[0]].n}.`:''}`:'Ben fatto.','<p>Ora canta o suona una canzone: è il momento migliore.</p>');return}
     coachEx(Q.l[Q.i],{step:`${Q.i+1} di ${Q.l.length}`,next:()=>{const Z=planToday();Z.i++;store.set('cplan',Z);go()}})};if(P.i>=P.l.length){P.i=0;store.set('cplan',P)}go()}
@@ -2242,20 +2279,20 @@ function skPage(k){const s=SK[k],o=prof()[k],R=RAW[k],h=o?o.h:[],rv=h.filter(x=>
    ${h.length>1?`<h4>Andamento</h4>${spark(h.slice(-30).map(x=>x.v))}`:''}${rv.length?`<h4>${esc(R[1])}</h4><p style="color:var(--ink)">Ora <b>${f(rv[rv.length-1])}</b>${rv.length>1?` · all'inizio ${f(rv[0])}`:''}${R[3]?' (più basso è meglio)':''}</p>${spark(rv.slice(-30),false)}`:''}
    <div class="row2"><button class="btn pri" id="cxgo">Allenala adesso</button></div></div>`;$('cxgo').onclick=()=>coachEx(k)}
 function renderCoach(){const el=$('coach');if(!el)return;const P=prof(),has=store.get('ctest',0)||Object.keys(P).length,D=store.get('cdays',{}),t=D[dayN()]||{ex:[],min:0};const old=store.get('ctest',0)&&Date.now()-store.get('ctest',0)>14*864e5;
-  const pref=`<div class="row2" style="margin-top:14px"><div class="seg"><button data-w="v" class="${wantV()?'on':''}">Canto</button><button data-w="u" class="${wantU()?'on':''}">Ukulele</button></div>${has?`<div class="seg">${[5,10,15,20].map(m=>`<button data-m="${m}" class="${store.get('cmin',10)===m?'on':''}">${m} min</button>`).join('')}</div>`:''}</div>`;
+  const pref=`<div class="row2" style="margin-top:14px"><div class="seg"><button data-w="v" class="${wantV()?'on':''}">Canto</button><button data-w="u" class="${wantU()?'on':''}">Ukulele</button></div>${has?`<div class="seg">${[5,10,15,20].map(m=>`<button data-m="${m}" class="${store.get('cmin',10)===m?'on':''}">${m} min</button>`).join('')}</div>`:''}</div><div class="row2" style="margin-top:8px"><div class="seg">${[[false,'Senza cuffie'],[true,'Col filo'],['bt','Bluetooth']].map(([v,n])=>`<button data-hp="${v}" class="${(isBT()?'bt':store.get('cuffie_on',false))===v?'on':''}">${n}</button>`).join('')}</div></div>`;
   let h;if(!has)h=`<section class="hero"><h1>Il tuo <em>percorso</em></h1><p>Prima ti ascolto per qualche minuto e misuro intonazione, tenuta, attacco, ritmo e fiato${wantU()?', poi l\'ukulele':''}. Poi ti preparo un allenamento su misura ogni giorno.</p><button class="btn pri" id="cotest">Inizia la prova (${wantV()&&wantU()?'circa 12':'circa 7'} minuti)</button>${pref}</section>`;
-  else{const Q=planToday(),fin=Q.i>=Q.l.length,av=avgSk('v'),au=avgSk('u');const W=Object.keys(SK).filter(k=>(SK[k].k==='v'?wantV():wantU())&&P[k]&&P[k].v!=null).sort((a,b)=>P[a].v-P[b].v)[0];
+  else{const Q=planToday(),fin=Q.i>=Q.l.length,av=avgSk('v'),au=avgSk('u');const W=Q.l.map(x=>EXC[x].sk).find(Boolean);
     h=`<section class="hero" style="padding-bottom:10px"><h1>Allenamento di <em>oggi</em></h1><p>${fin?'Fatto! Puoi rifarlo o scegliere un esercizio qui sotto.':W?`Oggi si lavora soprattutto su: ${SK[W].n.toLowerCase()}.`:'Pronto quando vuoi.'}</p></section>
     <div class="card"><ol class="plan">${Q.l.map((id,i)=>`<li class="${i<Q.i?'d':i===Q.i?'c':''}"><b>${esc(EXC[id].n)}</b><small>${EXC[id].sk?`${SK[EXC[id].sk].k==='v'?'Canto':'Ukulele'} · livello ${lvOf(EXC[id].sk)}`:EXC[id].k==='v'?'Voce':'Ukulele'} · ${String(EXC[id].min).replace('.',',')} min</small></li>`).join('')}</ol><div class="row2"><button class="btn pri" id="cogo">${fin?'Rifai l\'allenamento':Q.i?'Continua':'Inizia'}</button></div>${pref}</div>
     ${t.min>=45?'<p class="cxtip" style="margin-top:14px"><b>Riposa la voce</b>Oggi hai già lavorato tanto. Acqua e silenzio per un po\': la voce migliora anche riposando.</p>':''}
     <div class="lhead" style="margin-top:20px"><div class="lstat"><b>${streak()}</b><small>Giorni di fila</small></div>${av!=null&&wantV()?`<div class="lstat"><b>${Math.round(av)}</b><small>Canto · ${LV_NAME(av)}</small></div>`:''}${au!=null&&wantU()?`<div class="lstat"><b>${Math.round(au)}</b><small>Ukulele · ${LV_NAME(au)}</small></div>`:''}<div class="lstat"><b>${Math.round(t.min)}</b><small>Minuti oggi</small></div></div>
     <h3 class="subh">Il tuo profilo</h3><p style="color:var(--dim);margin:0 0 10px">Tocca una voce per vedere i progressi e allenarla.</p>${bars()}${week(D)}
-    <h3 class="subh" style="margin-top:26px">Tutti gli esercizi</h3><div class="exgrid">${Object.entries(EXC).filter(([,e])=>e.k==='v'?wantV():wantU()).map(([k,e])=>`<button class="ex" data-ex="${k}"><span class="tag">${e.k==='v'?'🎤 Canto':'🎸 Ukulele'}</span><b>${esc(e.n)}</b><small>${esc(e.sk?SK[e.sk].d:e.why)}</small></button>`).join('')}</div>
+    <h3 class="subh" style="margin-top:26px">Tutti gli esercizi</h3><div class="exgrid">${Object.entries(EXC).filter(([,e])=>!e.hid&&(e.k==='v'?wantV():wantU())).map(([k,e])=>`<button class="ex" data-ex="${k}"><span class="tag">${e.k==='v'?'🎤 Canto':'🎸 Ukulele'}</span><b>${esc(e.n)}</b><small>${esc(e.sk?SK[e.sk].d:e.why)}</small></button>`).join('')}</div>
     <div class="row2" style="margin-top:22px"><button class="btn${old?' pri':''}" id="cotest">${old?'Sono passate 2 settimane: rifai la prova':'Rifai la prova iniziale'}</button><button class="btn" id="cosave">Salva i progressi</button><button class="btn" id="coload">Riprendi i progressi</button><input type="file" id="cofile" accept=".json,application/json" class="hide"></div>
-    <p style="color:var(--dim);font-size:13px;margin-top:14px">I progressi restano su questo telefono. Se la gola brucia o fa male, fermati: cantare non deve mai far male.</p>`}
-  el.innerHTML=h;const on=(id,f)=>{if($(id))$(id).onclick=f};on('cotest',checkup);on('cogo',runPlan);on('cosave',backup);on('coload',()=>$('cofile').click());if($('cofile'))$('cofile').onchange=restore}
+    ${CLOUD&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?`<div class="row2" style="margin-top:10px"><button class="btn" id="coinst">Metti l'icona sul telefono</button></div>`:''}<p style="color:var(--dim);font-size:13px;margin-top:14px">I progressi restano su questo telefono. Se la gola brucia o fa male, fermati: cantare non deve mai far male.</p>`}
+  el.innerHTML=h;const on=(id,f)=>{if($(id))$(id).onclick=f};on('cotest',checkup);on('cogo',runPlan);on('cosave',backup);on('coinst',async()=>{if(instEv){instEv.prompt();instEv=null}else alertBar(/iPhone|iPad/.test(navigator.userAgent)?'In Safari tocca Condividi, poi "Aggiungi alla schermata Home".':'Dal menu ⋮ del browser scegli "Aggiungi a schermata Home".')});on('coload',()=>$('cofile').click());if($('cofile'))$('cofile').onchange=restore}
 function week(D){const k=dayN(),a=[];for(let i=13;i>=0;i--)a.push([k-i,(D[k-i]||{min:0}).min]);const mx=Math.max(10,...a.map(x=>x[1]));return a.some(x=>x[1])?`<h3 class="subh" style="margin-top:26px">Ultime due settimane</h3><div class="wk">${a.map(([d,m])=>`<div title="${Math.round(m)} minuti"><i style="height:${Math.round(m/mx*100)}%"></i><small>${'DLMMGVS'[new Date(d*864e5).getUTCDay()]}</small></div>`).join('')}</div>`:''}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#coach [data-w],#coach [data-m],#coach [data-ex],[data-sk]');if(!b)return;const s=b.dataset;if(s.sk){skPage(s.sk);return}if(s.ex){coachEx(s.ex);return}if(s.m)store.set('cmin',+s.m);else{const v=s.w==='v'?!wantV():wantV(),u=s.w==='u'?!wantU():wantU();if(!v&&!u)return;store.set('cvoc',v);store.set('cuke',u)}renderCoach()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#coach [data-w],#coach [data-m],#coach [data-hp],#coach [data-ex],[data-sk]');if(!b)return;const s=b.dataset;if(s.sk){skPage(s.sk);return}if(s.ex){coachEx(s.ex);return}if(s.hp){setHp(s.hp==='bt'?'bt':s.hp==='true');renderCoach();return}if(s.m)store.set('cmin',+s.m);else{const v=s.w==='v'?!wantV():wantV(),u=s.w==='u'?!wantU():wantU();if(!v&&!u)return;store.set('cvoc',v);store.set('cuke',u)}renderCoach()});
 function backup(){const o={app:'karaoke',at:new Date().toISOString(),d:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='covers'&&k!=='micId')o.d[k]=localStorage.getItem(k)}const f=new File([JSON.stringify(o)],'progressi-karaoke.json',{type:'application/json'});
   const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};if(isMobile&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Progressi karaoke'}).catch(e=>{if(e.name!=='AbortError')dl()});else dl()}
 async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(o.app!=='karaoke'||!o.d)throw 0;for(const k in o.d)if(typeof o.d[k]==='string')localStorage.setItem(k,o.d[k]);location.reload()}catch{alertBar('Questo file non contiene progressi del karaoke.')}}
